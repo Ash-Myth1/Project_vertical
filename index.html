@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Vertical | 52-Week Dunk Journey</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Teko:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Teko', sans-serif;
+            text-transform: uppercase;
+        }
+        .animate-bounce-slow {
+            animation: bounce 2s infinite;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(34, 197, 94, 0.3);
+        }
+        .neon-text {
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4ade80; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONS (Manually defined to avoid CDN versioning issues) ---
+        const IconBase = ({ children, size = 24, className = "" }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width={size} 
+                height={size} 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className}
+            >
+                {children}
+            </svg>
+        );
+
+        const Icons = {
+            Dumbbell: (props) => (
+                <IconBase {...props}>
+                    <path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>
+                </IconBase>
+            ),
+            Utensils: (props) => (
+                <IconBase {...props}>
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </IconBase>
+            ),
+            Activity: (props) => (
+                <IconBase {...props}>
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                </IconBase>
+            ),
+            AlertTriangle: (props) => (
+                <IconBase {...props}>
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+                </IconBase>
+            ),
+            Calendar: (props) => (
+                <IconBase {...props}>
+                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                </IconBase>
+            ),
+            Zap: (props) => (
+                <IconBase {...props}>
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </IconBase>
+            ),
+            ArrowRight: (props) => (
+                <IconBase {...props}>
+                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                </IconBase>
+            ),
+            CheckCircle: (props) => (
+                <IconBase {...props}>
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>
+                </IconBase>
+            ),
+            TrendingUp: (props) => (
+                <IconBase {...props}>
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+                </IconBase>
+            ),
+            Battery: (props) => (
+                <IconBase {...props}>
+                    <rect width="16" height="10" x="2" y="7" rx="2" ry="2"/><line x1="22" x2="22" y1="11" y2="13"/>
+                </IconBase>
+            ),
+            Shield: (props) => (
+                <IconBase {...props}>
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                </IconBase>
+            ),
+            Egg: (props) => (
+                <IconBase {...props}>
+                    <path d="M12 22c6.23-.05 7.87-5.57 7.5-10-.36-4.34-3.95-9.67-7.5-10-3.55.33-7.14 5.66-7.5 10-.37 4.43 1.27 9.95 7.5 10z"/>
+                </IconBase>
+            ),
+            Coffee: (props) => (
+                <IconBase {...props}>
+                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/>
+                </IconBase>
+            ),
+            Play: (props) => (
+                <IconBase {...props}>
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </IconBase>
+            ),
+            Clock: (props) => (
+                <IconBase {...props}>
+                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                </IconBase>
+            )
+        };
+
+        const { 
+            Dumbbell, Utensils, Activity, AlertTriangle, 
+            Calendar, Zap, ArrowRight, CheckCircle, 
+            TrendingUp, Battery, Shield, Egg, Coffee, Play, Clock
+        } = Icons;
+
+        // --- COMPONENTS ---
+
+        const NavButton = ({ active, label, icon: Icon, onClick }) => (
+            <button 
+                onClick={onClick}
+                className={`flex flex-col items-center justify-center w-full py-3 transition-colors duration-200 ${
+                    active 
+                    ? 'text-green-400 border-t-2 border-green-400 bg-slate-800' 
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+            >
+                <Icon size={20} className="mb-1" />
+                <span className="text-xs font-semibold tracking-wider">{label}</span>
+            </button>
+        );
+
+        const SectionHeader = ({ title, subtitle }) => (
+            <div className="mb-8 text-center">
+                <h2 className="text-4xl md:text-5xl font-bold text-white mb-2 brand-font tracking-wide">{title}</h2>
+                <p className="text-slate-400 max-w-lg mx-auto">{subtitle}</p>
+                <div className="h-1 w-20 bg-green-500 mx-auto mt-4 rounded-full shadow-[0_0_10px_rgba(34,197,94,0.6)]"></div>
+            </div>
+        );
+
+        // --- PAGES ---
+
+        const HomePage = ({ setPage }) => (
+            <div className="min-h-screen flex flex-col relative overflow-hidden">
+                {/* Background Decor */}
+                <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+                    <div className="absolute top-10 left-10 w-64 h-64 bg-green-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob"></div>
+                    <div className="absolute bottom-10 right-10 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-2000"></div>
+                </div>
+
+                <div className="flex-1 flex flex-col items-center justify-center px-4 text-center mt-10 mb-20">
+                    <div className="mb-6 inline-block px-4 py-1 rounded-full bg-green-900/30 border border-green-500/30 text-green-400 text-sm font-bold tracking-widest uppercase animate-pulse">
+                        Project Vertical
+                    </div>
+                    <h1 className="text-7xl md:text-9xl font-bold text-white leading-none mb-4 neon-text">
+                        CAN A 5'7"<br />
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600">DUNK?</span>
+                    </h1>
+                    <p className="text-xl text-slate-300 max-w-2xl mb-8 leading-relaxed">
+                        You are "Skinny-Fat". You live in a Hostel. You have 52 Weeks.<br/>
+                        This is the scientific roadmap to fighting gravity.
+                    </p>
+                    
+                    <button 
+                        onClick={() => setPage('plan')}
+                        className="group relative px-8 py-4 bg-green-500 hover:bg-green-400 text-slate-900 font-bold text-xl rounded-lg transition-all transform hover:scale-105 shadow-[0_0_20px_rgba(34,197,94,0.4)] flex items-center gap-2"
+                    >
+                        START THE PROTOCOL <ArrowRight className="group-hover:translate-x-1 transition-transform" />
+                    </button>
+
+                    {/* Timeline Preview */}
+                    <div className="mt-16 w-full max-w-4xl grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {[
+                            { label: "Phase 1", sub: "Build Chassis", color: "bg-slate-800" },
+                            { label: "Phase 2", sub: "Max Force", color: "bg-slate-800" },
+                            { label: "Phase 3", sub: "Power", color: "bg-slate-800" },
+                            { label: "Phase 4", sub: "Flight", color: "bg-gradient-to-t from-green-900 to-slate-800 border-green-500" },
+                        ].map((item, i) => (
+                            <div key={i} className={`p-4 rounded-xl border border-slate-700 ${item.color} text-left`}>
+                                <div className="text-xs text-slate-500 uppercase tracking-widest mb-1">{item.label}</div>
+                                <div className="font-bold text-white brand-font text-xl">{item.sub}</div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+
+        const BodyTypePage = () => (
+            <div className="p-4 md:p-8 max-w-4xl mx-auto pb-24">
+                <SectionHeader title="The Skinny-Fat Dilemma" subtitle="Why you can't jump (yet) and how we fix it." />
+
+                <div className="grid md:grid-cols-2 gap-8 items-center mb-12">
+                    <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 relative">
+                        <div className="absolute -top-3 -left-3 bg-red-500 text-white px-3 py-1 text-sm font-bold rounded shadow-lg uppercase">The Problem</div>
+                        <h3 className="text-2xl text-red-400 mb-4">"The Canoe Cannon"</h3>
+                        <p className="text-slate-300 mb-4">
+                            Right now, your body is like a powerful cannon being fired from a canoe.
+                        </p>
+                        <ul className="space-y-2 text-slate-400 text-sm">
+                            <li className="flex gap-2"><AlertTriangle size={16} className="text-red-500" /> <b>Low Muscle Engine:</b> Weak glutes & quads means no lift.</li>
+                            <li className="flex gap-2"><AlertTriangle size={16} className="text-red-500" /> <b>Heavy Chassis:</b> Extra fat acts like a weighted vest.</li>
+                            <li className="flex gap-2"><AlertTriangle size={16} className="text-red-500" /> <b>Energy Leak:</b> Poor posture wastes your jump energy.</li>
+                        </ul>
+                    </div>
+
+                    <div className="bg-slate-800 p-6 rounded-2xl border border-green-500/50 shadow-[0_0_20px_rgba(34,197,94,0.1)] relative">
+                        <div className="absolute -top-3 -right-3 bg-green-500 text-slate-900 px-3 py-1 text-sm font-bold rounded shadow-lg uppercase">The Solution</div>
+                        <h3 className="text-2xl text-green-400 mb-4">"The Hydraulic Spring"</h3>
+                        <p className="text-slate-300 mb-4">
+                            We will rebuild your body into a stiff, explosive spring.
+                        </p>
+                        <ul className="space-y-2 text-slate-400 text-sm">
+                            <li className="flex gap-2"><Zap size={16} className="text-green-500" /> <b>Force Production:</b> Squats & Deadlifts to upgrade the engine.</li>
+                            <li className="flex gap-2"><Zap size={16} className="text-green-500" /> <b>Tendon Armor:</b> Slow training to make tendons snap like rubber bands.</li>
+                            <li className="flex gap-2"><Zap size={16} className="text-green-500" /> <b>Recomp:</b> Eat protein to swap fat for muscle.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div className="bg-slate-900 rounded-xl p-6 border border-slate-700">
+                    <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                        <TrendingUp className="text-green-400"/> The Math of Dunking (at 171cm)
+                    </h3>
+                    <div className="space-y-4">
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-slate-400">Rim Height</span>
+                            <span className="text-white font-mono">10'0" (305 cm)</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm">
+                            <span className="text-slate-400">Your Reach (Est.)</span>
+                            <span className="text-white font-mono">7'5" (226 cm)</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm border-t border-slate-700 pt-2">
+                            <span className="text-green-400 font-bold">REQUIRED JUMP</span>
+                            <span className="text-green-400 font-bold font-mono text-lg">37 inches (94 cm)</span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-2">
+                            *Most untrained people jump 18 inches. We need to DOUBLE your power.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const ExerciseCard = ({ title, muscle, why, steps, mistake }) => (
+            <div className="bg-slate-800 rounded-xl overflow-hidden border border-slate-700 hover:border-green-500 transition-colors group">
+                <div className="bg-slate-900 p-4 border-b border-slate-700 flex justify-between items-start">
+                    <div>
+                        <h3 className="text-xl font-bold text-white uppercase brand-font tracking-wide">{title}</h3>
+                        <span className="text-xs text-green-400 uppercase tracking-widest">{muscle}</span>
+                    </div>
+                    <div className="bg-slate-800 p-2 rounded-lg text-slate-400 group-hover:text-green-400 transition-colors">
+                        <Play size={20} fill="currentColor" />
+                    </div>
+                </div>
+                <div className="p-4">
+                    <div className="mb-4">
+                        <p className="text-sm font-semibold text-slate-300 mb-1">Why do this?</p>
+                        <p className="text-sm text-slate-400 leading-relaxed">{why}</p>
+                    </div>
+                    <div className="mb-4 bg-slate-900/50 p-3 rounded-lg">
+                        <p className="text-xs font-bold text-slate-500 uppercase mb-2">How to execute:</p>
+                        <ol className="list-decimal list-inside space-y-1 text-sm text-slate-300">
+                            {steps.map((step, i) => <li key={i}>{step}</li>)}
+                        </ol>
+                    </div>
+                    <div className="flex items-start gap-2 text-xs bg-red-900/20 p-2 rounded text-red-300 border border-red-900/50">
+                        <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                        <span><b>Rookie Mistake:</b> {mistake}</span>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const ExerciseLibrary = () => (
+            <div className="p-4 md:p-8 pb-24 max-w-6xl mx-auto">
+                <SectionHeader title="The Arsenal" subtitle="Master these moves to defeat gravity." />
+                
+                <div className="mb-8">
+                    <h3 className="text-2xl text-white brand-font mb-4 border-l-4 border-green-500 pl-4">Foundation (Strength)</h3>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <ExerciseCard 
+                            title="Goblet Squat"
+                            muscle="Quads & Core"
+                            why="Teaches you how to sit down properly without hurting your back. The first step to a real squat."
+                            steps={["Hold weight against chest like a goblet.", "Elbows tucked in.", "Sit down between your legs.", "Keep chest proud, don't collapse."]}
+                            mistake="Lifting heels off the ground. Keep feet glued!"
+                        />
+                        <ExerciseCard 
+                            title="Romanian Deadlift (RDL)"
+                            muscle="Hamstrings & Glutes (The Jump Engines)"
+                            why="Jumping is a 'hinge' movement. This builds the massive backside power needed to launch."
+                            steps={["Hold weight at hips.", "Unlock knees slightly.", "Push hips BACK like closing a car door with your butt.", "Feel stretch in hamstrings.", "Snap hips forward."]}
+                            mistake="Squatting the weight down. It's a hip movement, not a knee movement."
+                        />
+                         <ExerciseCard 
+                            title="Split Squat"
+                            muscle="Unilateral Strength"
+                            why="You often jump off one leg. This ensures both legs are equally strong engines."
+                            steps={["Take a long step back.", "Lower back knee straight down to floor.", "Keep torso upright.", "Push up through front heel."]}
+                            mistake="Front knee caving inward. Keep it aligned with toes."
+                        />
+                    </div>
+                </div>
+
+                <div className="mb-8">
+                    <h3 className="text-2xl text-white brand-font mb-4 border-l-4 border-blue-500 pl-4">Launch Codes (Plyometrics)</h3>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <ExerciseCard 
+                            title="Pogo Jumps"
+                            muscle="Achilles Tendon"
+                            why="Teaches your ankles to act like stiff springs. Essential for bouncing off the ground."
+                            steps={["Stand tall, hands on hips.", "Bounce on balls of feet.", "Keep knees STIFF.", "Focus on short ground time."]}
+                            mistake="Bending knees too much. You are a pogo stick, not a frog."
+                        />
+                        <ExerciseCard 
+                            title="Depth Jump"
+                            muscle="Reactive Power"
+                            why="Teaches body to absorb force and immediately explode up. (Phase 3 Only!)"
+                            steps={["Step off a low box (12\").", "Land on balls of feet.", "IMMEDIATELY jump up as high as possible.", "Imagine the floor is hot lava."]}
+                            mistake="Spending too long on the ground. It must be instant."
+                        />
+                         <ExerciseCard 
+                            title="Penultimate Step"
+                            muscle="Technique"
+                            why="The second-to-last step lowers your center of gravity to convert speed into height."
+                            steps={["Run up.", "Take a LONG second-to-last step.", "Lower hips.", "Plant feet quickly (Right-Left).", "Explode up."]}
+                            mistake="Slowing down. You need speed to fly."
+                        />
+                    </div>
+                </div>
+            </div>
+        );
+
+        const PlanPage = () => {
+            const [activePhase, setActivePhase] = useState(1);
+            const [view, setView] = useState('schedule'); // 'schedule' or 'tracker'
+            const [startDate, setStartDate] = useState('');
+            const [trackerData, setTrackerData] = useState(null);
+            
+            // Define Phases with Detailed Schedules
+            const phases = [
+                {
+                    id: 1,
+                    weeks: "Weeks 1-12",
+                    name: "The Chassis",
+                    goal: "Structural Integrity",
+                    gym: ["Goblet Squats (3x10)", "RDLs (3x10)", "Split Squats (3x10/leg)"],
+                    court: ["Pogo Jumps (3x20)", "Practice Approach (No jumping)"],
+                    focus: "Fixing posture & building tendon armor. NO MAX JUMPING yet.",
+                    schedule: [
+                        { day: 'Mon', activity: 'Strength A (Lower)', detail: 'Goblet Squats (3x10), Walking Lunges', type: 'gym' },
+                        { day: 'Tue', activity: 'Active Recovery', detail: 'Tibialis Raises + Stretching', type: 'recovery' },
+                        { day: 'Wed', activity: 'Strength B (Full)', detail: 'RDLs + Pushups + Rows', type: 'gym' },
+                        { day: 'Thu', activity: 'Plyometrics (Intro)', detail: 'Pogo Jumps (3x20) + Box Landings', type: 'court' },
+                        { day: 'Fri', activity: 'Strength C (Uni)', detail: 'Split Squats (3x10/leg) + Core', type: 'gym' },
+                        { day: 'Sat', activity: 'Mobility / Rest', detail: 'Foam Rolling / Yoga', type: 'recovery' },
+                        { day: 'Sun', activity: 'Rest', detail: 'Meal Prep (Boil Eggs)', type: 'rest' }
+                    ]
+                },
+                {
+                    id: 2,
+                    weeks: "Weeks 13-24",
+                    name: "The Engine",
+                    goal: "Max Force",
+                    gym: ["Back Squat (Heavy 5x5)", "Trap Bar Deadlift (3x5)", "Bulgarian Split Squat"],
+                    court: ["Rim Touches (Low volume)", "Penultimate Step Drills"],
+                    focus: "Getting strong. Goal: Squat 1.2x Bodyweight.",
+                    schedule: [
+                        { day: 'Mon', activity: 'Heavy Lower', detail: 'Back Squat (5x5), Calf Raises', type: 'gym' },
+                        { day: 'Tue', activity: 'Technique', detail: 'Penultimate Step Drills (15 mins)', type: 'court' },
+                        { day: 'Wed', activity: 'Heavy Hinge', detail: 'Trap Bar Deadlift (3x5)', type: 'gym' },
+                        { day: 'Thu', activity: 'Rest/Mobility', detail: 'Deep Stretch', type: 'recovery' },
+                        { day: 'Fri', activity: 'Heavy Unilateral', detail: 'Bulgarian Split Squats (3x6)', type: 'gym' },
+                        { day: 'Sat', activity: 'Explosive Light', detail: 'Rim Touches (5-10 jumps max)', type: 'court' },
+                        { day: 'Sun', activity: 'Rest', detail: 'Total Rest', type: 'rest' }
+                    ]
+                },
+                {
+                    id: 3,
+                    weeks: "Weeks 25-36",
+                    name: "Transmutation",
+                    goal: "Speed & Power",
+                    gym: ["Contrast Training (Heavy Lift + Jump)", "Quarter Squats"],
+                    court: ["Depth Jumps", "Max Effort Approaches"],
+                    focus: "Turning that gym strength into explosive speed.",
+                    schedule: [
+                        { day: 'Mon', activity: 'Contrast Session', detail: 'Heavy Squat + Vertical Jump (Superset)', type: 'gym' },
+                        { day: 'Tue', activity: 'Plyometrics', detail: 'Depth Jumps (3x5)', type: 'court' },
+                        { day: 'Wed', activity: 'Rest', detail: 'Active Recovery', type: 'recovery' },
+                        { day: 'Thu', activity: 'Power Session', detail: 'Quarter Squats (Explosive)', type: 'gym' },
+                        { day: 'Fri', activity: 'Elasticity', detail: 'Continuous Hurdle Hops', type: 'court' },
+                        { day: 'Sat', activity: 'Rest', detail: 'Mobility', type: 'recovery' },
+                        { day: 'Sun', activity: 'Rest', detail: 'Total Rest', type: 'rest' }
+                    ]
+                },
+                {
+                    id: 4,
+                    weeks: "Weeks 37-52",
+                    name: "Flight",
+                    goal: "Realization",
+                    gym: ["Maintenance (Low Volume)"],
+                    court: ["Dunk attempts with Tennis Ball", "Then Volleyball", "Then Basketball"],
+                    focus: "Dunking. The payoff.",
+                    schedule: [
+                        { day: 'Mon', activity: 'Maintenance', detail: 'Squat (2x3 @ 80%)', type: 'gym' },
+                        { day: 'Tue', activity: 'Rest', detail: 'Rest', type: 'rest' },
+                        { day: 'Wed', activity: 'DUNK SESSION', detail: 'Max Attempts (Tennis Ball)', type: 'court' },
+                        { day: 'Thu', activity: 'Rest', detail: 'Rest', type: 'rest' },
+                        { day: 'Fri', activity: 'Plyometrics', detail: 'Max Effort Approaches', type: 'court' },
+                        { day: 'Sat', activity: 'Rest', detail: 'Rest', type: 'rest' },
+                        { day: 'Sun', activity: 'Rest', detail: 'Total Rest', type: 'rest' }
+                    ]
+                }
+            ];
+
+            const activeData = phases.find(p => p.id === activePhase);
+
+            // Tracker Logic
+            const handleStartTracking = () => {
+                if (!startDate) return;
+                const start = new Date(startDate);
+                const today = new Date();
+                const diffTime = Math.abs(today - start);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+                const currentWeek = Math.ceil(diffDays / 7);
+                const percent = Math.min(100, Math.round((currentWeek / 52) * 100));
+
+                let currentPhase = 1;
+                if (currentWeek > 12) currentPhase = 2;
+                if (currentWeek > 24) currentPhase = 3;
+                if (currentWeek > 36) currentPhase = 4;
+
+                setTrackerData({
+                    daysElapsed: diffDays,
+                    currentWeek,
+                    currentPhase,
+                    percent
+                });
+            };
+
+            const getTypeColor = (type) => {
+                switch(type) {
+                    case 'gym': return 'border-l-4 border-green-500 bg-slate-800';
+                    case 'court': return 'border-l-4 border-blue-500 bg-slate-800';
+                    case 'recovery': return 'border-l-4 border-yellow-500 bg-slate-800/50';
+                    case 'rest': return 'border-l-4 border-slate-600 bg-slate-900 opacity-75';
+                    default: return 'bg-slate-800';
+                }
+            };
+
+            return (
+                <div className="p-4 md:p-8 pb-24 max-w-5xl mx-auto">
+                    <SectionHeader title="The Master Plan" subtitle="52 Weeks. 4 Phases. One Goal." />
+
+                    {/* View Toggle */}
+                    <div className="flex justify-center mb-8 bg-slate-800 p-1 rounded-xl inline-flex mx-auto w-full md:w-auto">
+                        <button 
+                            onClick={() => setView('schedule')}
+                            className={`flex-1 md:flex-none px-6 py-2 rounded-lg font-bold text-sm transition-all ${view === 'schedule' ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-white'}`}
+                        >
+                            Weekly Schedule
+                        </button>
+                        <button 
+                            onClick={() => setView('tracker')}
+                            className={`flex-1 md:flex-none px-6 py-2 rounded-lg font-bold text-sm transition-all ${view === 'tracker' ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-white'}`}
+                        >
+                            My Progress
+                        </button>
+                    </div>
+
+                    {view === 'schedule' ? (
+                        <>
+                            {/* Phase Selector */}
+                            <div className="flex flex-wrap gap-2 justify-center mb-8">
+                                {phases.map(phase => (
+                                    <button
+                                        key={phase.id}
+                                        onClick={() => setActivePhase(phase.id)}
+                                        className={`px-4 py-2 rounded-full font-bold text-xs uppercase tracking-wider transition-all ${
+                                            activePhase === phase.id 
+                                            ? 'bg-green-500 text-slate-900 shadow-lg scale-105' 
+                                            : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                                        }`}
+                                    >
+                                        Phase {phase.id}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {/* Phase Content */}
+                            <div className="animate-fade-in space-y-6">
+                                {/* Header Card */}
+                                <div className="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 rounded-2xl p-6 relative overflow-hidden">
+                                    <div className="relative z-10">
+                                        <div className="text-green-400 font-bold uppercase tracking-widest text-xs mb-1">{activeData.weeks}</div>
+                                        <h2 className="text-3xl text-white brand-font mb-2">{activeData.name}</h2>
+                                        <p className="text-slate-400 text-sm max-w-xl">{activeData.focus}</p>
+                                    </div>
+                                    <div className="absolute right-0 top-0 h-full w-1/3 bg-gradient-to-l from-green-500/10 to-transparent"></div>
+                                </div>
+
+                                {/* Weekly Schedule Grid */}
+                                <div>
+                                    <h3 className="text-xl text-white font-bold mb-4 flex items-center gap-2">
+                                        <Calendar className="text-blue-400" /> Typical Microcycle (Weekly Plan)
+                                    </h3>
+                                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                        {activeData.schedule.map((day, i) => (
+                                            <div key={i} className={`p-4 rounded-xl border border-slate-700/50 ${getTypeColor(day.type)}`}>
+                                                <div className="flex justify-between items-start mb-2">
+                                                    <span className="font-bold text-slate-200">{day.day}</span>
+                                                    <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${
+                                                        day.type === 'gym' ? 'bg-green-900 text-green-400' : 
+                                                        day.type === 'court' ? 'bg-blue-900 text-blue-400' : 
+                                                        'bg-slate-700 text-slate-400'
+                                                    }`}>{day.type}</span>
+                                                </div>
+                                                <h4 className="font-bold text-white text-sm leading-tight mb-1">{day.activity}</h4>
+                                                <p className="text-xs text-slate-400">{day.detail}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="animate-fade-in max-w-lg mx-auto bg-slate-800 p-8 rounded-2xl border border-slate-700">
+                            <h3 className="text-2xl text-white brand-font mb-6 text-center">Your Journey Tracker</h3>
+                            
+                            {!trackerData ? (
+                                <div className="space-y-4">
+                                    <label className="block text-slate-400 text-sm">When did you start?</label>
+                                    <input 
+                                        type="date" 
+                                        value={startDate} 
+                                        onChange={(e) => setStartDate(e.target.value)}
+                                        className="w-full bg-slate-900 border border-slate-700 text-white p-3 rounded-lg focus:outline-none focus:border-green-500"
+                                    />
+                                    <button 
+                                        onClick={handleStartTracking}
+                                        className="w-full bg-green-500 hover:bg-green-400 text-slate-900 font-bold py-3 rounded-lg transition-colors"
+                                    >
+                                        Calculate Progress
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="space-y-6">
+                                    <div className="flex justify-between items-end border-b border-slate-700 pb-4">
+                                        <div>
+                                            <p className="text-slate-400 text-xs uppercase tracking-widest mb-1">Current Status</p>
+                                            <h4 className="text-4xl text-white font-bold brand-font">Week {trackerData.currentWeek}</h4>
+                                        </div>
+                                        <div className="text-right">
+                                            <p className="text-slate-400 text-xs">Phase</p>
+                                            <p className="text-green-400 font-bold text-xl">{phases.find(p => p.id === trackerData.currentPhase)?.name}</p>
+                                        </div>
+                                    </div>
+
+                                    {/* Progress Bar */}
+                                    <div>
+                                        <div className="flex justify-between text-xs text-slate-400 mb-2">
+                                            <span>Start</span>
+                                            <span>{trackerData.percent}% Complete</span>
+                                            <span>Goal</span>
+                                        </div>
+                                        <div className="h-3 bg-slate-900 rounded-full overflow-hidden">
+                                            <div 
+                                                className="h-full bg-gradient-to-r from-green-500 to-emerald-400 transition-all duration-1000"
+                                                style={{ width: `${trackerData.percent}%` }}
+                                            ></div>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-slate-900 p-3 rounded-lg text-center">
+                                            <p className="text-slate-500 text-xs">Days In</p>
+                                            <p className="text-white font-bold text-lg">{trackerData.daysElapsed}</p>
+                                        </div>
+                                        <div className="bg-slate-900 p-3 rounded-lg text-center">
+                                            <p className="text-slate-500 text-xs">Days Left</p>
+                                            <p className="text-white font-bold text-lg">{Math.max(0, 365 - trackerData.daysElapsed)}</p>
+                                        </div>
+                                    </div>
+
+                                    <button 
+                                        onClick={() => setTrackerData(null)}
+                                        className="text-slate-500 text-xs underline w-full text-center hover:text-white"
+                                    >
+                                        Reset Tracker
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const NutritionPage = () => (
+            <div className="p-4 md:p-8 pb-24 max-w-4xl mx-auto">
+                <SectionHeader title="Hostel Nutrition Hacks" subtitle="Building muscle with just an Electric Kettle." />
+
+                <div className="grid md:grid-cols-3 gap-6 mb-12">
+                    {/* Hack 1 */}
+                    <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 hover:border-orange-500 transition-colors">
+                        <div className="w-12 h-12 bg-orange-500/20 rounded-full flex items-center justify-center mb-4 text-orange-400">
+                            <Egg size={24} />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">The 14-Min Egg</h3>
+                        <p className="text-slate-400 text-sm mb-4">Cheapest protein source. Healthy fats for hormones.</p>
+                        <div className="bg-slate-900 p-3 rounded text-xs text-slate-300 space-y-2">
+                            <p>1. Put eggs in kettle.</p>
+                            <p>2. Cover with water & boil.</p>
+                            <p>3. Let sit for <b>14 mins</b> (lid closed).</p>
+                            <p className="text-green-400 font-bold">Yield: 6g Protein per egg</p>
+                        </div>
+                    </div>
+
+                    {/* Hack 2 */}
+                    <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 hover:border-yellow-500 transition-colors">
+                        <div className="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mb-4 text-yellow-400">
+                            <Coffee size={24} />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">Anabolic Oats</h3>
+                        <p className="text-slate-400 text-sm mb-4">Perfect pre-workout fuel. Complex carbs.</p>
+                        <div className="bg-slate-900 p-3 rounded text-xs text-slate-300 space-y-2">
+                            <p>1. Oats + Peanut Butter in bowl.</p>
+                            <p>2. Pour boiling water.</p>
+                            <p>3. Cover 2 mins. Add Whey after cooling.</p>
+                            <p className="text-green-400 font-bold">Yield: Sustained Energy</p>
+                        </div>
+                    </div>
+
+                    {/* Hack 3 */}
+                    <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 hover:border-blue-500 transition-colors">
+                        <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center mb-4 text-blue-400">
+                            <Utensils size={24} />
+                        </div>
+                        <h3 className="text-xl font-bold text-white mb-2">Soya Re-Hydrate</h3>
+                        <p className="text-slate-400 text-sm mb-4">Highest protein per rupee. The vegetarian king.</p>
+                        <div className="bg-slate-900 p-3 rounded text-xs text-slate-300 space-y-2">
+                            <p>1. Boil water with salt.</p>
+                            <p>2. Soak chunks 15 mins.</p>
+                            <p>3. <b>Squeeze out water</b> (Crucial!).</p>
+                            <p className="text-green-400 font-bold">Yield: 52g Protein / 100g</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="bg-slate-900 border border-slate-700 rounded-xl p-6">
+                    <h3 className="text-xl font-bold text-white mb-6">The Mess Hall Strategy</h3>
+                    <div className="space-y-4">
+                        <div className="flex items-start gap-4">
+                            <CheckCircle className="text-green-500 shrink-0 mt-1" />
+                            <div>
+                                <h4 className="text-white font-bold">Eat Dal & Sabzi First</h4>
+                                <p className="text-slate-400 text-sm">Fill up on fiber and lentils before touching the rice/roti.</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4">
+                            <AlertTriangle className="text-red-500 shrink-0 mt-1" />
+                            <div>
+                                <h4 className="text-white font-bold">Limit Rotis/Rice</h4>
+                                <p className="text-slate-400 text-sm">Unless you just worked out, these are just stored as fat. Stick to 1-2.</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4">
+                            <CheckCircle className="text-green-500 shrink-0 mt-1" />
+                            <div>
+                                <h4 className="text-white font-bold">Supplement Immediately</h4>
+                                <p className="text-slate-400 text-sm">Go back to room and eat 2 eggs or a scoop of whey immediately after dinner.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const SafetyPage = () => (
+            <div className="p-4 md:p-8 pb-24 max-w-4xl mx-auto">
+                <SectionHeader title="Surviving Neemrana" subtitle="Don't let the concrete destroy your knees." />
+
+                <div className="bg-red-900/20 border border-red-500/30 p-6 rounded-2xl mb-8 flex flex-col md:flex-row gap-6 items-center">
+                    <div className="shrink-0">
+                        <AlertTriangle size={48} className="text-red-500" />
+                    </div>
+                    <div>
+                        <h3 className="text-xl font-bold text-white mb-2">WARNING: Concrete Courts</h3>
+                        <p className="text-slate-300 text-sm mb-4">
+                            Concrete has ZERO shock absorption. Jumping on it sends 5x your bodyweight straight into your knees and shins.
+                        </p>
+                        <div className="inline-block bg-red-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase">
+                            Reduce Volume by 50% on concrete
+                        </div>
+                    </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                    <div className="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                        <h4 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <Shield className="text-green-500" /> Shin Splint Armor
+                        </h4>
+                        <p className="text-slate-400 text-sm mb-4">
+                            The muscle on the front of your shin (Tibialis) is your shock absorber.
+                        </p>
+                        <div className="bg-slate-900 p-4 rounded-lg">
+                            <p className="text-white font-bold mb-1">Exercise: Tibialis Raises</p>
+                            <p className="text-slate-400 text-xs">Lean back against a wall. Lift toes to shins. 3 sets of 25 reps. Do this DAILY.</p>
+                        </div>
+                    </div>
+
+                    <div className="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                        <h4 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <Battery className="text-blue-500" /> Knee Pain Relief
+                        </h4>
+                        <p className="text-slate-400 text-sm mb-4">
+                            If knees hurt, stop jumping. Load the tendon without moving.
+                        </p>
+                        <div className="bg-slate-900 p-4 rounded-lg">
+                            <p className="text-white font-bold mb-1">Exercise: Spanish Squat Hold</p>
+                            <p className="text-slate-400 text-xs">Wall sit position. Hold for 45 seconds. 3 sets. This acts like a painkiller for tendons.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // --- MAIN APP ---
+
+        const App = () => {
+            const [activePage, setActivePage] = useState('home');
+
+            const renderPage = () => {
+                switch(activePage) {
+                    case 'home': return <HomePage setPage={setActivePage} />;
+                    case 'body': return <BodyTypePage />;
+                    case 'exercises': return <ExerciseLibrary />;
+                    case 'plan': return <PlanPage />;
+                    case 'nutrition': return <NutritionPage />;
+                    case 'safety': return <SafetyPage />;
+                    default: return <HomePage />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-slate-900 pb-20 md:pb-0 md:pl-24">
+                    {/* Desktop/Mobile Navigation */}
+                    <nav className="fixed bottom-0 w-full md:w-24 md:h-screen md:left-0 bg-slate-900 border-t md:border-t-0 md:border-r border-slate-800 z-50 flex md:flex-col justify-between items-center md:py-8">
+                        
+                        <div className="hidden md:block mb-8">
+                            <div className="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center font-bold text-slate-900 text-xl brand-font shadow-[0_0_15px_rgba(34,197,94,0.5)]">
+                                PV
+                            </div>
+                        </div>
+
+                        <div className="flex md:flex-col w-full md:w-auto justify-around md:justify-center md:gap-4">
+                            <NavButton active={activePage === 'home'} label="Home" icon={Activity} onClick={() => setActivePage('home')} />
+                            <NavButton active={activePage === 'body'} label="Body" icon={TrendingUp} onClick={() => setActivePage('body')} />
+                            <NavButton active={activePage === 'plan'} label="Plan" icon={Calendar} onClick={() => setActivePage('plan')} />
+                            <NavButton active={activePage === 'exercises'} label="Drills" icon={Dumbbell} onClick={() => setActivePage('exercises')} />
+                            <NavButton active={activePage === 'nutrition'} label="Fuel" icon={Utensils} onClick={() => setActivePage('nutrition')} />
+                            <NavButton active={activePage === 'safety'} label="Safety" icon={Shield} onClick={() => setActivePage('safety')} />
+                        </div>
+                        
+                        <div className="hidden md:block"></div> 
+                    </nav>
+
+                    {/* Main Content Area */}
+                    <main className="animate-fade-in">
+                        {renderPage()}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
